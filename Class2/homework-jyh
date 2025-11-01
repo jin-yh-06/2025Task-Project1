@@ -1,0 +1,42 @@
+import os
+from openai import OpenAI
+
+api_key = os.getenv("OPENAI_API_KEY")  
+base_url = os.getenv("OPENAI_BASE_URL")  
+
+client = OpenAI(api_key=api_key, base_url=base_url)
+
+history = [] 
+class ConversationSummarizer:
+    def __init__(self):
+        self.summary = ""
+        
+    def update_summary(self, new_dialogue, model):
+        prompt = {self.summary}
+        {new_dialogue['user']}
+        {new_dialogue['assistant']}
+        
+        self.summary = model.generate(prompt)
+        return self.summary
+        
+def get_context(self, current_query):
+        return "{self.summary}\n{current_query}"
+
+while True:
+    prompt = input()
+    if not prompt:
+        break 
+    
+    history.append({"role":"user","content":prompt})
+
+    response = client.chat.completions.create(
+        model="ernie-x1.1-preview",
+        messages=history,
+        max_tokens=1000
+    )
+
+    answer = response.choices[0].message.content
+    history.append({"role":"assistant","content":answer})
+    print(answer)
+
+print(response.choices[0].message.content)
